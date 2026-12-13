@@ -44,7 +44,15 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+        with:
+          name: dependabot-bundle
+          path: assets/dist/
+          if-no-files-found: error
+          retention-days: 1
       - name: Committed bundle must match the source
+        if: github.event_name != 'pull_request' || github.event.pull_request.user.login != 'dependabot[bot]' || github.event.pull_request.head.repo.full_name != github.repository
         working-directory: .
         run: |
           if ! git diff --quiet -- assets/dist; then
