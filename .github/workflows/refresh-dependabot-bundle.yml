@@ -1,0 +1,76 @@
+name: Refresh Dependabot bundle
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: dependabot-bundle-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+        working-directory: vue-app
+      - run: npm test
+        working-directory: vue-app
+      - run: npm run build
+        working-directory: vue-app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dependabot-bundle
+          path: assets/dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  commit:
+    needs: build
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: dependabot-bundle
+          path: assets/dist/
+      - name: Commit refreshed bundle
+        id: commit_bundle
+        env:
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- assets/dist
+          if git diff --cached --quiet -- assets/dist; then
+            echo "Committed bundle is already up to date."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          git commit -m "build: refresh bundle for Dependabot PR"
+          git push origin "HEAD:refs/heads/$PR_HEAD_REF"
+      - name: Rerun CI on the updated branch
+        if: steps.commit_bundle.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: gh workflow run ci.yml --ref "$PR_HEAD_REF"
