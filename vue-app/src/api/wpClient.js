@@ -24,8 +24,21 @@ export function restBase() {
 
 export const restUrl = (path) => restBase() + String(path).replace(/^\/+/, '');
 
-export async function getJson(path) {
-  const response = await fetch(restUrl(path), { headers: { Accept: 'application/json' } });
+// Several widgets on one page often ask for the same endpoint at the same time.
+const inFlight = new Map();
+
+/** GET a plugin REST path as JSON. Concurrent calls for the same path share one request. */
+export function getJson(path) {
+  const url = restUrl(path);
+  if (inFlight.has(url)) return inFlight.get(url);
+
+  const request = requestJson(url, path).finally(() => inFlight.delete(url));
+  inFlight.set(url, request);
+  return request;
+}
+
+async function requestJson(url, path) {
+  const response = await fetch(url, { headers: { Accept: 'application/json' } });
 
   if (!response.ok) {
     let message = '';

@@ -579,6 +579,7 @@
             const color   = ui.color.toString();
 
             $( '#preview-' + col ).css( prop, color );
+            schedulePreview();
         },
         clear: function () {
             // handled by change
@@ -597,6 +598,72 @@
         const col = $( this ).data( 'preview-col' );
         $( '#preview-' + col ).toggle( $( this ).is( ':checked' ) );
     } );
+
+    // ── Theme live preview ────────────────────────────────────────────────────
+    // The style tab mounts the real front-end bundle with sample data
+    // (#scv-preview). Unsaved form values reach it as a DOM event.
+
+    const $previewBox = $( '.scv-theme-preview' );
+    let previewTimer  = null;
+
+    function fieldValue( name ) {
+        return $( '[name="' + name + '"]' ).val();
+    }
+
+    function isChecked( name ) {
+        return $( '[name="' + name + '"]' ).is( ':checked' );
+    }
+
+    function collectPreviewConfig() {
+        const config = { screen: $( '#scv-preview-screen' ).val() };
+
+        $( '.scv-theme-input' ).each( function () {
+            const $input = $( this );
+            const key    = $input.data( 'theme-key' );
+            config[ key ] = $input.is( ':checkbox' ) ? $input.is( ':checked' ) : $input.val();
+        } );
+
+        [ 'leftBoxColor', 'leftBoxText', 'leftMidBoxColor', 'leftMidBoxText', 'midBoxColor', 'midBoxText',
+          'rightMidBoxColor', 'rightMidBoxText', 'rightBoxColor', 'rightBoxText' ].forEach( function ( key ) {
+            const value = fieldValue( 'scv_colors[' + key + ']' );
+            if ( value ) config[ key ] = value;
+        } );
+        config.ownTeamBg   = fieldValue( 'scv_own_team_colors[bg]' );
+        config.ownTeamText = fieldValue( 'scv_own_team_colors[text]' );
+
+        config.columnWidths  = {};
+        config.columnVisible = {};
+        [ 'left', 'leftMid', 'mid', 'rightMid', 'right' ].forEach( function ( section ) {
+            config.columnWidths[ section ]  = parseInt( fieldValue( 'scv_layout[' + section + 'Width]' ), 10 ) || 1;
+            config.columnVisible[ section ] = isChecked( 'scv_layout[' + section + 'Visible]' );
+        } );
+        config.showLogos = isChecked( 'scv_layout[showLogos]' );
+
+        return config;
+    }
+
+    function updatePreview() {
+        if ( ! document.getElementById( 'scv-preview' ) ) return;
+        const config = collectPreviewConfig();
+
+        // Classic paints the page background; the other presets sit on a plain page.
+        const isClassic = config.theme === 'classic';
+        $previewBox.css( 'background', isClassic ? $previewBox.data( 'classic-bg' ) : '#ffffff' );
+
+        document.dispatchEvent( new CustomEvent( 'scv:preview-config', { detail: config } ) );
+    }
+
+    function schedulePreview() {
+        clearTimeout( previewTimer );
+        previewTimer = setTimeout( updatePreview, 60 );
+    }
+
+    if ( $previewBox.length ) {
+        $( '#scv-style-form' ).on( 'input change', 'input, select', schedulePreview );
+        $( '#scv-preview-screen' ).on( 'change', schedulePreview );
+        // Apply the current form state once the bundle has mounted.
+        $( window ).on( 'load', schedulePreview );
+    }
 
     // ── Sponsors tab ──────────────────────────────────────────────────────────
 
@@ -793,6 +860,16 @@
         [ 'totalMatches', 'won', 'draw', 'lost', 'goalsFor', 'goalsAgainst', 'goalsDiff', 'points' ].forEach( function ( key ) {
             $( '[name="scv_standing_columns[' + key + ']"]' ).prop( 'checked', true );
         } );
+
+        $( '[name="scv_theme[preset]"]' ).val( 'classic' );
+        $( '[name="scv_theme[mode]"]' ).val( 'light' );
+        $( '[name="scv_theme[font]"]' ).val( 'default' );
+        $( '[name="scv_theme[radius]"]' ).val( '' );
+        $( '[name="scv_theme[layout]"]' ).val( '' );
+        $( '[name="scv_theme[primary]"]' ).wpColorPicker( 'color', '#1d4ed8' );
+        $( '[name="scv_theme[accent]"]' ).wpColorPicker( 'color', '#f59e0b' );
+        $( '[name="scv_powered_by"]' ).prop( 'checked', true );
+        schedulePreview();
     } );
 
     // ── Clear server cache (support tab) ─────────────────────────────────────

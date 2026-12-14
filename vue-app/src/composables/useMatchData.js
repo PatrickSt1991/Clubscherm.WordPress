@@ -1,7 +1,8 @@
 import { ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { USER_CONFIG } from '@/config';
+import { useConfig } from '@/config';
 import { HttpError } from '@/api/wpClient';
+import { DEMO_ROWS } from '@/preview/demoData';
 
 export const hasClubIdentifier = (config) => !!(config?.clientId || config?.clubIdentifer || config?.clubId);
 
@@ -17,23 +18,32 @@ export const dataKey = (config) =>
     config.programmaDagen,
     config.uitslagDagen,
     config.standingPoolId,
+    config.teamName,
+    config.teamPoolId,
+    config.preview,
   ]);
 
 /**
  * Shared loading/error/redirect logic for the display screens.
  *
  * @param {(config) => Promise<Array>} load
- * @param {{ isConfigured?: (config) => boolean, errorMessage?: string }} options
+ * @param {{ isConfigured?: (config) => boolean, errorMessage?: string, demo?: 'program'|'results'|'prematch' }} options
+ *   demo: sample rows to show in the admin live preview instead of calling the REST API
  */
-export function useMatchData(load, { isConfigured, errorMessage = 'Error tijdens het laden...' } = {}) {
+export function useMatchData(load, { isConfigured, errorMessage = 'Error tijdens het laden...', demo } = {}) {
   const router = useRouter();
-  const config = USER_CONFIG;
+  const config = useConfig();
 
   const rows = ref([]);
   const loading = ref(false);
   const error = ref(null);
 
   async function reload() {
+    if (config.value.preview && demo) {
+      rows.value = DEMO_ROWS[demo]();
+      return;
+    }
+
     loading.value = true;
     error.value = null;
     try {
@@ -50,7 +60,9 @@ export function useMatchData(load, { isConfigured, errorMessage = 'Error tijdens
   watch(
     () => dataKey(config.value),
     () => {
-      if (!hasClubIdentifier(config.value) || (isConfigured && !isConfigured(config.value))) {
+      if (config.value.preview && demo) {
+        reload();
+      } else if (!hasClubIdentifier(config.value) || (isConfigured && !isConfigured(config.value))) {
         router.push('/no-config');
       } else {
         reload();

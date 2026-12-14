@@ -22,19 +22,27 @@ export function getPreMatchWindow(now = new Date()) {
   return { from, to };
 }
 
-/** Programma ('info') or uitslagen ('results'). Returns processed rows; throws on failure. */
-export async function fetchMatches(fetchType, config) {
+/** Window used by the widgets for "everything the data source returns". */
+export const ALL_DAYS = 3650;
+
+/**
+ * Programma ('info') or uitslagen ('results'). Returns processed rows; throws on failure.
+ *
+ * @param {{ days?: number }} options  override the programmaDagen/uitslagDagen window
+ */
+export async function fetchMatches(fetchType, config, { days } = {}) {
   const data = await getJson(fetchType === 'info' ? 'program' : 'results');
   debugLog(`fetchMatches (${fetchType})`, data);
 
-  const { now, dateThreshold } = getDateThreshold(fetchType, config);
+  const windowConfig = days ? { ...config, programmaDagen: days, uitslagDagen: days } : config;
+  const { now, dateThreshold } = getDateThreshold(fetchType, windowConfig);
   switch (config.connectionType) {
     case 'Sportlink API':
-      return processSportlinkApiData(data, fetchType, dateThreshold, now);
+      return processSportlinkApiData(data, fetchType, dateThreshold, now, config);
     case 'Sportlink Proxy':
-      return processSportlinkProxyData(data, fetchType, dateThreshold, now, null);
+      return processSportlinkProxyData(data, fetchType, dateThreshold, now, config);
     case 'Nevobo Proxy':
-      return processNevoboProxyData(data, fetchType, dateThreshold, now);
+      return processNevoboProxyData(data, fetchType, dateThreshold, now, config);
     default:
       return [];
   }

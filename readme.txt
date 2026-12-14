@@ -4,7 +4,7 @@ Tags: sportlink, nevobo, voetbal, wedstrijdprogramma, uitslagen, standen, sportv
 Requires at least: 5.9
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -18,6 +18,9 @@ Sportlink Club Viewer brengt het [ClubInfoBoard](https://github.com/PatrickSt199
 * de uitslagen van de afgelopen dagen
 * kleedkamer- en veldindeling voor de thuiswedstrijden van vandaag
 * de stand van één team, of een overzicht van meerdere elftallen naast elkaar
+* de volgende wedstrijd van elk team, een uitslagenpagina met filters en een teampagina
+
+Kies een stijl die bij je site past: Klassiek (de vertrouwde tabel), Modern (kaarten), Compact of Donker, met je eigen clubkleuren en een live voorbeeld in de instellingen. Per shortcode kies je tabel, kaarten of lijst.
 
 Ondersteunde databronnen: Sportlink Club.DataService (client ID), de Sportlink-app (gebruikersnaam en wachtwoord) en de publieke Nevobo API (volleybal).
 
@@ -28,6 +31,11 @@ Ondersteunde databronnen: Sportlink Club.DataService (client ID), de Sportlink-a
 * Shortcode-attributen om per pagina af te wijken van de instellingen.
 * Updates verschijnen gewoon op je Plugins-pagina.
 * Bij verwijderen ruimt de plugin al zijn opties en cache op.
+* Uitbreidbaar met hooks, CSS-variabelen en CSS-klassen; zie de README en de voorbeeld-add-on op GitHub.
+
+**Vermelding**
+
+Onder de weergaven staat een kleine, uitschakelbare regel "Powered by Sportlink Club Viewer". Laat je hem staan of noem je de plugin op je site, dan vinden andere clubs hem ook. Dank je wel!
 
 == Installation ==
 
@@ -42,8 +50,13 @@ Ondersteunde databronnen: Sportlink Club.DataService (client ID), de Sportlink-a
 * `[sportlink_prematch_display refresh="10" height="600"]`
 * `[sportlink_standing_display team="123" pool="456"]`
 * `[sportlink_standings_overview columns="3" full_width="no"]`
+* `[sportlink_next_match team="JO11-1, Heren 1" text="Wedstrijdbal: Bakkerij Jansen" limit="4"]`
+* `[sportlink_results_page team="JO11-1" period="30"]`
+* `[sportlink_team_page team="JO11-1" pool="123456"]`
 
-Alle attributen zijn optioneel; zonder attribuut geldt de opgeslagen instelling.
+Elke shortcode accepteert ook `theme="classic|modern|compact|dark"`, `layout="table|cards|list"`, `mode="light|dark|auto"` en `title="…"` (of `title="no"`).
+
+Alle attributen zijn optioneel (behalve `team` bij de teampagina); zonder attribuut geldt de opgeslagen instelling.
 
 == Frequently Asked Questions ==
 
@@ -57,9 +70,26 @@ Het programma wordt 5 minuten gecachet, uitslagen 10 minuten, standen 15 minuten
 
 = Waar worden teamlogo's opgeslagen? =
 
-In `wp-content/uploads/scv-logos/`. Ze worden één keer opgehaald en daarna van je eigen site geserveerd.
+In `wp-content/uploads/scv-logos/`. Ze worden één keer opgehaald en daarna van je eigen site geserveerd. Heeft een club geen logo, dan tonen de kaarten en lijsten de initialen van de club.
+
+= Ziet mijn site er na de update anders uit? =
+
+Nee. Bestaande installaties houden de stijl Klassiek. Nieuw is alleen de regel "Powered by Sportlink Club Viewer" onder de weergaven, die je op het tabblad Stijl kunt uitzetten.
 
 == Changelog ==
+
+= 1.2.0 =
+* Themasysteem: alle kleuren, lettertypen, afrondingen, afstanden en schaduwen zijn CSS-variabelen (`--scv-*`).
+* Vier stijlen: Klassiek (standaard, de bestaande look), Modern, Compact en Donker; licht, donker of automatisch.
+* Clubkleuren, lettertype en hoekafronding in de instellingen, met een live voorbeeld; tekst op clubkleuren voldoet altijd aan WCAG AA.
+* Weergaven tabel, kaarten en lijst via `layout=""`, stijl per shortcode via `theme=""`; ook in het blok.
+* Nieuwe shortcodes: `[sportlink_next_match]`, `[sportlink_results_page]` en `[sportlink_team_page]`.
+* Clublogo's van tegenstanders (Sportlink API, Nevobo) worden in de uploads-map gecachet; zonder logo verschijnen initialen.
+* Meerdere shortcodes op één pagina werken nu elk met hun eigen instellingen.
+* Nieuwe hooks: `scv_shortcode_atts`, `scv_before_render`, `scv_after_render`, `scv_match_data`, `scv_standings_data` en `scv_logo_hosts`; front-end event `scv:mounted`.
+* CSS-klassen en data-attributen voor thuis/uit, winst/verlies/gelijk en het eigen team.
+* Optionele regel "Powered by Sportlink Club Viewer" (vervangt de copyrightregel in de sponsorbalk).
+* De bundel lekt geen globale variabelen meer naar `window`.
 
 = 1.1.1 =
 * Vue bijgewerkt naar 3.5.44 (advisory GHSA-g2v6-rqmx-r4w6 in @vue/server-renderer; de plugin gebruikt geen server-side rendering, maar de afhankelijkheid is nu schoon).

@@ -3,7 +3,7 @@
  * Plugin Name:       Sportlink Club Viewer
  * Plugin URI:        https://github.com/PatrickSt1991/Sportlink.Club.Info.Viewer.WordPress
  * Description:       Toon wedstrijdprogramma, uitslagen, kleedkamerindeling en standen van Sportlink/Nevobo op je WordPress-site via shortcodes of een blok.
- * Version:           1.1.1
+ * Version:           1.2.0
  * Requires at least: 5.9
  * Requires PHP:      7.4
  * Author:            Patrick Stel
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'SCV_VERSION',     '1.1.1' );
+define( 'SCV_VERSION',     '1.2.0' );
 define( 'SCV_PLUGIN_FILE', __FILE__ );
 define( 'SCV_PLUGIN_DIR',  plugin_dir_path( __FILE__ ) );
 define( 'SCV_PLUGIN_URL',  plugin_dir_url( __FILE__ ) );
@@ -49,14 +49,13 @@ add_action( 'init', function () {
     register_block_type( 'sportlink-club-viewer/display', [
         'attributes'      => [
             'displayType' => [ 'type' => 'string', 'default' => 'match' ],
+            'layout'      => [ 'type' => 'string', 'default' => '' ],
+            'theme'       => [ 'type' => 'string', 'default' => '' ],
+            'team'        => [ 'type' => 'string', 'default' => '' ],
+            'text'        => [ 'type' => 'string', 'default' => '' ],
         ],
         'render_callback' => function ( $attrs ) {
-            switch ( $attrs['displayType'] ?? 'match' ) {
-                case 'prematch':           return do_shortcode( '[sportlink_prematch_display]' );
-                case 'standings':          return do_shortcode( '[sportlink_standing_display]' );
-                case 'standings-overview': return do_shortcode( '[sportlink_standings_overview]' );
-                default:                   return do_shortcode( '[sportlink_match_display]' );
-            }
+            return SCV_Shortcodes::render_block( (array) $attrs );
         },
     ] );
 } );
@@ -99,6 +98,8 @@ register_activation_hook( __FILE__, function () {
         'scv_overview_full_width' => 1,
         'scv_own_team_colors'     => [ 'bg' => '#1a5c1a', 'text' => '#ffffff' ],
         'scv_connection_status'   => [ 'status' => 'unknown', 'time' => 0, 'message' => '' ],
+        'scv_theme'               => SCV_Admin::theme_defaults(),
+        'scv_powered_by'          => 1,
         'scv_layout'   => [
             'leftWidth'       => 2,  'leftMidWidth'    => 9, 'midWidth'        => 4,
             'rightMidWidth'   => 9,  'rightWidth'      => 3,

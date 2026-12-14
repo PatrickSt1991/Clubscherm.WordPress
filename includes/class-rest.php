@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
  *   GET /wp-json/scv/v1/facility/{id}      dressing rooms + field for one match (Sportlink Proxy)
  *   GET /wp-json/scv/v1/standings/{pool}   league table
  *   GET /wp-json/scv/v1/logo/{bucket}/{hash}  team logo (302 to the cached file)
+ *   GET /wp-json/scv/v1/remote-logo/{key}     club logo from a public URL (base64url), cached in uploads
  *   GET /wp-json/scv/v1/status             plugin status for diagnostics
  *
  * Responses are cached server-side (see SCV_Cache) so one upstream request
@@ -44,6 +45,9 @@ class SCV_REST {
         register_rest_route( self::NS, '/standings/(?P<pool>[A-Za-z0-9_-]+)', $public + [
             'callback' => [ __CLASS__, 'standings' ],
             'args'     => [ 'pool' => [ 'sanitize_callback' => 'sanitize_text_field' ] ],
+        ] );
+        register_rest_route( self::NS, '/remote-logo/(?P<key>[A-Za-z0-9_-]{8,2048})', $public + [
+            'callback' => [ __CLASS__, 'remote_logo' ],
         ] );
         register_rest_route( self::NS, '/logo/(?P<bucket>[A-Za-z0-9._-]+)/(?P<hash>[A-Za-z0-9._-]+)', $public + [
             'callback' => [ __CLASS__, 'logo' ],
@@ -162,12 +166,28 @@ class SCV_REST {
 
     // ── Endpoints ────────────────────────────────────────────────────────────
 
+    /**
+     * Let add-ons adjust match data before it reaches the browser. Runs on
+     * every request (after the cache), so a filter never gets stuck in a transient.
+     */
+    private static function filter_match_data( $data, string $type, array $s ) {
+        if ( is_wp_error( $data ) ) return $data;
+        /**
+         * Filter the raw upstream match data served to the front-end.
+         *
+         * @param array  $data       Decoded upstream JSON (shape depends on the connection type).
+         * @param string $type       'program' | 'results' | 'prematch'
+         * @param string $connection 'Sportlink API' | 'Sportlink Proxy' | 'Nevobo Proxy'
+         */
+        return apply_filters( 'scv_match_data', $data, $type, $s['connection'] );
+    }
+
     public static function program() {
         $s = self::settings();
         list( $data, $hit ) = SCV_Cache::remember( 'program', [ $s['connection'], $s['programma_dagen'] ], self::TTL_PROGRAM, function () use ( $s ) {
             return self::load_program( $s, 'all' );
         } );
-        return self::respond( $data, $hit, 120 );
+        return self::respond( self::filter_match_data( $data, 'program', $s ), $hit, 120 );
     }
 
     public static function results() {
@@ -175,7 +195,7 @@ class SCV_REST {
         list( $data, $hit ) = SCV_Cache::remember( 'results', [ $s['connection'] ], self::TTL_RESULTS, function () use ( $s ) {
             return self::load_results( $s );
         } );
-        return self::respond( $data, $hit, 120 );
+        return self::respond( self::filter_match_data( $data, 'results', $s ), $hit, 120 );
     }
 
     public static function prematch() {
@@ -183,7 +203,7 @@ class SCV_REST {
         list( $data, $hit ) = SCV_Cache::remember( 'prematch', [ $s['connection'] ], self::TTL_PREMATCH, function () use ( $s ) {
             return self::load_program( $s, 'home' );
         } );
-        return self::respond( $data, $hit, 15 );
+        return self::respond( self::filter_match_data( $data, 'prematch', $s ), $hit, 15 );
     }
 
     public static function facility( WP_REST_Request $request ) {
@@ -210,6 +230,17 @@ class SCV_REST {
         list( $data, $hit ) = SCV_Cache::remember( 'standings', [ $s['connection'], $pool ], self::TTL_STANDINGS, function () use ( $s, $pool ) {
             return self::load_standings( $s, $pool );
         } );
+
+        if ( ! is_wp_error( $data ) ) {
+            /**
+             * Filter the raw upstream standings served to the front-end.
+             *
+             * @param array  $data       Decoded upstream JSON.
+             * @param string $pool       Pool / poule id.
+             * @param string $connection 'Sportlink API' | 'Sportlink Proxy'
+             */
+            $data = apply_filters( 'scv_standings_data', $data, $pool, $s['connection'] );
+        }
         return self::respond( $data, $hit, 300 );
     }
 
@@ -249,6 +280,116 @@ class SCV_REST {
         header( 'Content-Length: ' . strlen( $image['body'] ) );
         echo $image['body']; // phpcs:ignore WordPress.Security.EscapeOutput
         exit;
+    }
+
+    /**
+     * Hosts club logos may be downloaded from. Only public logo services: the
+     * endpoint is reachable by anyone, so it must never become an open proxy.
+     */
+    public static function logo_hosts(): array {
+        /**
+         * Filter the hosts the plugin may download club logos from.
+         * A leading dot allows every subdomain (".sportlink.com").
+         *
+         * @param string[] $hosts
+         */
+        return (array) apply_filters( 'scv_logo_hosts', [
+            'logoapi.voetbal.nl',
+            '.sportlink.com',
+            '.sportlink.nl',
+            '.nevobo.nl',
+            '.knvb.nl',
+        ] );
+    }
+
+    public static function is_allowed_logo_url( string $url ): bool {
+        $parts = wp_parse_url( $url );
+        if ( empty( $parts['scheme'] ) || empty( $parts['host'] ) ) return false;
+        if ( ! in_array( strtolower( $parts['scheme'] ), [ 'http', 'https' ], true ) ) return false;
+        if ( isset( $parts['user'] ) || isset( $parts['pass'] ) ) return false;
+
+        $host = strtolower( $parts['host'] );
+        foreach ( self::logo_hosts() as $allowed ) {
+            $allowed = strtolower( (string) $allowed );
+            if ( $allowed === '' ) continue;
+            if ( $allowed[0] === '.' ) {
+                if ( substr( $host, -strlen( $allowed ) ) === $allowed || $host === substr( $allowed, 1 ) ) return true;
+            } elseif ( $host === $allowed ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** base64url (no padding) back to a string; null when it is not valid. */
+    private static function decode_key( string $key ) {
+        $b64     = strtr( $key, '-_', '+/' );
+        $b64    .= str_repeat( '=', ( 4 - strlen( $b64 ) % 4 ) % 4 );
+        $decoded = base64_decode( $b64, true );
+        return is_string( $decoded ) && $decoded !== '' ? $decoded : null;
+    }
+
+    /**
+     * Club logo from a public URL (Sportlink API, Nevobo). Downloaded once into
+     * wp-content/uploads/scv-logos, then served from the site. 404 when it cannot
+     * be fetched, so the front-end shows the club's initials instead.
+     */
+    public static function remote_logo( WP_REST_Request $request ) {
+        $url = self::decode_key( (string) $request['key'] );
+        if ( $url === null || ! self::is_allowed_logo_url( $url ) ) {
+            return new WP_Error( 'scv_logo_not_allowed', __( 'Logo-adres niet toegestaan.', 'sportlink-club-viewer' ), [ 'status' => 404 ] );
+        }
+
+        $hash   = md5( $url );
+        $cached = SCV_Cache::logo_url( 'remote', $hash );
+        if ( $cached ) {
+            return self::redirect( $cached );
+        }
+
+        // Remember failures for an hour so a missing logo is not fetched on every page view.
+        $miss_key = 'scv_logo_miss_' . $hash;
+        if ( get_transient( $miss_key ) ) {
+            return new WP_Error( 'scv_logo_missing', __( 'Logo niet beschikbaar.', 'sportlink-club-viewer' ), [ 'status' => 404 ] );
+        }
+
+        $response = wp_safe_remote_get( $url, [
+            'timeout'             => 10,
+            'redirection'         => 2,
+            'limit_response_size' => 1024 * 1024,
+            'headers'             => [ 'Accept' => 'image/png,image/jpeg,image/gif,image/webp' ],
+        ] );
+
+        $code = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+        $body = is_wp_error( $response ) ? '' : (string) wp_remote_retrieve_body( $response );
+        $mime = is_wp_error( $response ) ? '' : strtolower( trim( explode( ';', (string) wp_remote_retrieve_header( $response, 'content-type' ) )[0] ) );
+
+        // Raster images only: an SVG served from the site's own origin could carry script.
+        $allowed_types = [ 'image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp' ];
+        if ( $code !== 200 || $body === '' || ! in_array( $mime, $allowed_types, true ) || ! self::looks_like_image( $body ) ) {
+            set_transient( $miss_key, 1, HOUR_IN_SECONDS );
+            return new WP_Error( 'scv_logo_missing', __( 'Logo niet beschikbaar.', 'sportlink-club-viewer' ), [ 'status' => 404 ] );
+        }
+
+        $stored = SCV_Cache::store_logo( 'remote', $hash, $body, $mime );
+        if ( $stored ) {
+            return self::redirect( $stored );
+        }
+
+        // Uploads directory not writable: serve the bytes directly.
+        nocache_headers();
+        header( 'Content-Type: ' . $mime );
+        header( 'Content-Length: ' . strlen( $body ) );
+        echo $body; // phpcs:ignore WordPress.Security.EscapeOutput
+        exit;
+    }
+
+    /** Magic-byte check so a mislabelled HTML page never lands in uploads. */
+    private static function looks_like_image( string $body ): bool {
+        $signatures = [ "\x89PNG", "\xFF\xD8\xFF", 'GIF87a', 'GIF89a' ];
+        foreach ( $signatures as $sig ) {
+            if ( strncmp( $body, $sig, strlen( $sig ) ) === 0 ) return true;
+        }
+        return strncmp( $body, 'RIFF', 4 ) === 0 && substr( $body, 8, 4 ) === 'WEBP';
     }
 
     public static function status() {

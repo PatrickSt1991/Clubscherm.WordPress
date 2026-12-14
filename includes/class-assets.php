@@ -46,6 +46,14 @@ class SCV_Assets {
             return;
         }
 
+        // The style tab mounts the real front-end bundle as a live preview.
+        $tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'general'; // phpcs:ignore WordPress.Security.NonceVerification
+        if ( $tab === 'style' && file_exists( SCV_PLUGIN_DIR . 'assets/dist/sportlink-viewer.js' ) ) {
+            self::register_frontend();
+            wp_enqueue_script( 'scv-viewer' );
+            wp_enqueue_style( 'scv-viewer' );
+        }
+
         // WordPress built-ins
         wp_enqueue_style( 'wp-color-picker' );
         wp_enqueue_script( 'wp-color-picker' );
