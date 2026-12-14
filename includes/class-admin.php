@@ -1341,7 +1341,7 @@ class SCV_Admin {
     private static function render_support_tab() {
         $qr_url     = SCV_PLUGIN_URL . 'assets/img/ko-fi-qr.webp';
         $kofi_url   = 'https://ko-fi.com/patrickst';
-        $github_url = 'https://github.com/PatrickSt1991/Sportlink.Club.Info.Viewer.WordPress';
+        $github_url = 'https://github.com/PatrickSt1991/Clubscherm.WordPress';
         ?>
         <div class="scv-support">
             <h2><?php esc_html_e( 'Steun de ontwikkeling', 'sportlink-club-viewer' ); ?></h2>

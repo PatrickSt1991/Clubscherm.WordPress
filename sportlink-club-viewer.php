@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Sportlink Club Viewer
- * Plugin URI:        https://github.com/PatrickSt1991/Sportlink.Club.Info.Viewer.WordPress
+ * Plugin URI:        https://github.com/PatrickSt1991/Clubscherm.WordPress
  * Description:       Toon wedstrijdprogramma, uitslagen, kleedkamerindeling en standen van Sportlink/Nevobo op je WordPress-site via shortcodes of een blok.
  * Version:           1.2.0
  * Requires at least: 5.9
@@ -12,7 +12,7 @@
  * License URI:       https://opensource.org/licenses/MIT
  * Text Domain:       sportlink-club-viewer
  * Domain Path:       /languages
- * Update URI:        https://github.com/PatrickSt1991/Sportlink.Club.Info.Viewer.WordPress
+ * Update URI:        https://github.com/PatrickSt1991/Clubscherm.WordPress
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

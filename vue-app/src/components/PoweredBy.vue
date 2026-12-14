@@ -8,7 +8,7 @@
 import { computed } from 'vue';
 import { useConfig } from '@/config';
 
-const REPO_URL = 'https://github.com/PatrickSt1991/Sportlink.Club.Info.Viewer.WordPress';
+const REPO_URL = 'https://github.com/PatrickSt1991/Clubscherm.WordPress';
 
 const config = useConfig();
 const visible = computed(() => config.value.poweredBy !== false);
