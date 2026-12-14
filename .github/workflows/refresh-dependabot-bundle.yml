@@ -1,61 +1,42 @@
-name: Refresh Dependabot bundle
+name: Commit Dependabot bundle
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened]
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
 
 permissions: {}
 
 concurrency:
-  group: dependabot-bundle-${{ github.event.pull_request.number }}
+  group: dependabot-bundle-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: false
 
 jobs:
-  build:
-    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm ci --no-audit --no-fund
-        working-directory: vue-app
-      - run: npm test
-        working-directory: vue-app
-      - run: npm run build
-        working-directory: vue-app
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dependabot-bundle
-          path: assets/dist/
-          if-no-files-found: error
-          retention-days: 1
-
   commit:
-    needs: build
-    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+      github.event.workflow_run.pull_requests[0].head.repo.id == github.repository_id
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: write
-      actions: write
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.workflow_run.pull_requests[0].head.sha }}
       - uses: actions/download-artifact@v4
         with:
           name: dependabot-bundle
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
           path: assets/dist/
       - name: Commit refreshed bundle
         id: commit_bundle
         env:
-          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_HEAD_REF: ${{ github.event.workflow_run.pull_requests[0].head.ref }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -72,5 +53,5 @@ jobs:
         if: steps.commit_bundle.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_HEAD_REF: ${{ github.event.workflow_run.pull_requests[0].head.ref }}
         run: gh workflow run ci.yml --ref "$PR_HEAD_REF"
