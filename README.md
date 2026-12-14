@@ -1,6 +1,6 @@
 # Sportlink Club Viewer — WordPress Plugin
 
-Een WordPress-plugin die het [ClubInfoBoard](https://github.com/PatrickSt1991/Sportlink.Club.Info.Viewer) wedstrijdscherm naar elke WordPress-site brengt. Toon live wedstrijdschema's, uitslagen en voorwedstrijdinformatie over kleedkamers en velden op elke pagina of elk bericht via shortcodes.
+Een WordPress-plugin die het [Clubscherm](https://github.com/PatrickSt1991/Clubscherm) wedstrijdscherm naar elke WordPress-site brengt. Toon live wedstrijdschema's, uitslagen en voorwedstrijdinformatie over kleedkamers en velden op elke pagina of elk bericht via shortcodes.
 
 ## Functies
 
@@ -31,7 +31,7 @@ Een WordPress-plugin die het [ClubInfoBoard](https://github.com/PatrickSt1991/Sp
 
 ## Installatie
 
-1. Download de nieuwste release-zip vanaf de [Releases](https://github.com/PatrickSt1991/Sportlink.Club.Info.Viewer.WordPress/releases)-pagina.
+1. Download de nieuwste release-zip vanaf de [Releases](https://github.com/PatrickSt1991/Clubscherm.WordPress/releases)-pagina.
 2. Ga in het WordPress-beheer naar **Plugins → Nieuwe plugin → Plugin uploaden**.
 3. Upload de zip en klik op **Plugin activeren**.
 4. Navigeer naar **Instellingen → Sportlink Viewer** en doorloop de installatie.

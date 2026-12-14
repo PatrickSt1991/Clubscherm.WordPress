@@ -12,7 +12,7 @@ Toon het wedstrijdprogramma, uitslagen, kleedkamerindeling en standen van je spo
 
 == Description ==
 
-Sportlink Club Viewer brengt het [ClubInfoBoard](https://github.com/PatrickSt1991/Sportlink.Club.Info.Viewer) wedstrijdscherm naar WordPress. Plaats een shortcode of het blok "Sportlink Club Viewer" op een pagina en je bezoekers zien live:
+Sportlink Club Viewer brengt het [Clubscherm](https://github.com/PatrickSt1991/Clubscherm) wedstrijdscherm naar WordPress. Plaats een shortcode of het blok "Sportlink Club Viewer" op een pagina en je bezoekers zien live:
 
 * het wedstrijdprogramma van de komende dagen
 * de uitslagen van de afgelopen dagen
@@ -39,7 +39,7 @@ Onder de weergaven staat een kleine, uitschakelbare regel "Powered by Sportlink 
 
 == Installation ==
 
-1. Download de nieuwste zip van de [releasepagina](https://github.com/PatrickSt1991/Sportlink.Club.Info.Viewer.WordPress/releases/latest).
+1. Download de nieuwste zip van de [releasepagina](https://github.com/PatrickSt1991/Clubscherm.WordPress/releases/latest).
 2. Ga naar **Plugins → Nieuwe plugin → Plugin uploaden**, upload de zip en activeer de plugin.
 3. Ga naar **Instellingen → Sportlink Viewer**, kies je sport en verbindingstype en test de verbinding.
 4. Plaats `[sportlink_match_display]` (of een van de andere shortcodes) op een pagina.

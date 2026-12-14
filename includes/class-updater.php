@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
  */
 class SCV_Updater {
 
-    const REPO      = 'PatrickSt1991/Sportlink.Club.Info.Viewer.WordPress';
+    const REPO      = 'PatrickSt1991/Clubscherm.WordPress';
     const TRANSIENT = 'scv_github_release';
 
     public static function init() {

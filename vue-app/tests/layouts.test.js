@@ -82,7 +82,7 @@ describe('powered by', () => {
     const on = await boot('match-display', { ...BASE });
     const link = on.wrapper.find('.scv-powered-by a');
     expect(link.text()).toBe('Powered by Sportlink Club Viewer');
-    expect(link.attributes('href')).toContain('github.com/PatrickSt1991/Sportlink.Club.Info.Viewer.WordPress');
+    expect(link.attributes('href')).toContain('github.com/PatrickSt1991/Clubscherm.WordPress');
     on.wrapper.unmount();
 
     const off = await boot('match-display', { ...BASE, poweredBy: false });
