@@ -223,6 +223,7 @@
   background: var(--scv-panel-bg);
   box-shadow: var(--scv-shadow-panel);
 }
+.scv-root:not([data-scv-theme="classic"]) #topbar,
 .scv-root:not([data-scv-theme="classic"]) .scv-topbar {
   border-radius: var(--scv-radius);
   margin-bottom: var(--scv-gap);
