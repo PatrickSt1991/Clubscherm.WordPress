@@ -33,4 +33,8 @@ export default defineConfig({
       },
     },
   },
+  test: {
+    // Pins the time zone so date/time assertions match on CI (UTC) and locally.
+    setupFiles: ['tests/setup.js'],
+  },
 });
