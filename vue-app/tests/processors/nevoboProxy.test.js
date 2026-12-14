@@ -7,13 +7,14 @@ import program from '../fixtures/nevoboProgram.json';
 const NOW = new Date('2026-10-18T13:00:00+02:00');
 
 describe('processNevoboProxyData', () => {
-  it('strips sponsor prefixes from team names and keeps logo fallbacks', () => {
+  it('strips sponsor prefixes from team names and routes logos through the local cache', () => {
     const { now, dateThreshold } = getDateThreshold('info', { programmaDagen: 7 }, NOW);
     const rows = processNevoboProxyData(program, 'info', dateThreshold, now);
 
     expect(rows.map((r) => r.id)).toEqual(['N-1']);
     expect(rows[0].thuisteam).toBe('VC Thuis DS 1');
-    expect(rows[0].thuisteamlogo).toBe('https://logo/thuis.png');
+    // base64url('https://logo/thuis.png'), served from wp-content/uploads/scv-logos
+    expect(rows[0].thuisteamlogo).toBe('/wp-json/scv/v1/remote-logo/aHR0cHM6Ly9sb2dvL3RodWlzLnBuZw');
     expect(rows[0].uitteamlogo).toMatch(/no_image|data:image\/svg/);
     expect(rows[0].competitiesoort).toBe('Regio Noord');
   });

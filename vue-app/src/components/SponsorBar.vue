@@ -11,28 +11,14 @@
         />
       </div>
     </div>
-    <p class="copyright">
-      <a href="https://github.com/PatrickSt1991" target="_blank">
-        © {{ year }} Patrick Stel. Vrijgegeven onder de MIT-licentie.
-      </a>
-    </p>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
-import { USER_CONFIG } from '@/config';
+import { computed } from 'vue';
+import { useConfig } from '@/config';
 
-const year         = ref(new Date().getFullYear());
-const sponsorImages = ref([]);
-
-const isVisible = computed(() => USER_CONFIG.value.activeSponsors && sponsorImages.value.length > 0);
-
-onMounted(() => {
-  // Load sponsor images from WP config (passed via wp_localize_script)
-  const wpImages = window.scvConfig?.sponsorImages;
-  if (Array.isArray(wpImages) && wpImages.length > 0) {
-    sponsorImages.value = wpImages;
-  }
-});
+const config = useConfig();
+const sponsorImages = computed(() => (Array.isArray(config.value.sponsorImages) ? config.value.sponsorImages : []));
+const isVisible = computed(() => config.value.activeSponsors && sponsorImages.value.length > 0);
 </script>

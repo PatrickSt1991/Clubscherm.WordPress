@@ -1,5 +1,5 @@
 <template>
-  <main role="main" class="container-fluid scv-overview-main" :class="{ 'scv-overview-full-width': fullWidth }">
+  <main ref="mainEl" role="main" class="container-fluid scv-overview-main" :class="{ 'scv-overview-full-width': fullWidth }">
     <div v-if="!entries.length" class="scv-overview-empty">
       <h1>Geen elftallen geconfigureerd</h1>
       <p>Voeg in de WordPress-instellingen één of meer elftallen toe onder “Standen overzicht”.</p>
@@ -15,22 +15,28 @@
 </template>
 
 <script setup>
-import { computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
-import { USER_CONFIG } from '@/config';
+import { useConfig } from '@/config';
 import StandingsTable from '@/components/StandingsTable.vue';
 
 const router = useRouter();
+const config = useConfig();
+const mainEl = ref(null);
+
+/** The shortcode's mount point (falls back to the legacy fixed id). */
+const mountPoint = () =>
+  mainEl.value?.closest('[data-scv-app]') || document.getElementById('scv-standings-overview');
 
 const entries = computed(() => {
-  const list = USER_CONFIG.value?.standingsList;
+  const list = config.value?.standingsList;
   return Array.isArray(list) ? list.filter(e => e?.teamId && e?.poolId) : [];
 });
 
-const fullWidth = computed(() => USER_CONFIG.value?.overviewFullWidth !== false);
+const fullWidth = computed(() => config.value?.overviewFullWidth !== false);
 
 const gridStyle = computed(() => {
-  const setting = USER_CONFIG.value?.overviewColumns || 'auto';
+  const setting = config.value?.overviewColumns || 'auto';
   if (setting === 'auto') {
     return { gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))' };
   }
@@ -42,7 +48,7 @@ const gridStyle = computed(() => {
 });
 
 watch(
-  () => USER_CONFIG.value,
+  () => config.value,
   (cfg) => {
     if (!cfg) return;
     const hasIdentifier = cfg.clientId || cfg.clubIdentifer || cfg.clubId;
@@ -65,10 +71,10 @@ let originalAnchor = null;   // { parent, nextSibling } to restore on unmount
 
 function teleportToBody() {
   if (typeof document === 'undefined') return;
-  const wrap = document.getElementById('scv-standings-overview');
+  const wrap = mountPoint();
   if (!wrap || wrap.parentElement === document.body) return;
 
-  originalAnchor = { parent: wrap.parentElement, nextSibling: wrap.nextSibling };
+  originalAnchor = { wrap, parent: wrap.parentElement, nextSibling: wrap.nextSibling };
 
   placeholder = document.createElement('div');
   placeholder.className = 'scv-overview-placeholder';
@@ -107,8 +113,8 @@ function teleportToBody() {
 
 function restoreFromBody() {
   if (typeof document === 'undefined') return;
-  const wrap = document.getElementById('scv-standings-overview');
-  if (!wrap || !originalAnchor) return;
+  const wrap = originalAnchor?.wrap;
+  if (!wrap) return;
 
   if (wrap.__scvReposition) {
     window.removeEventListener('resize', wrap.__scvReposition);
@@ -128,7 +134,7 @@ function restoreFromBody() {
 }
 
 onMounted(() => {
-  if (fullWidth.value) {
+  if (fullWidth.value && !config.value.preview) {
     // Defer so Vue has a chance to render content before we measure heights.
     requestAnimationFrame(() => requestAnimationFrame(teleportToBody));
   }
@@ -152,7 +158,7 @@ onBeforeUnmount(() => {
 }
 .scv-overview-empty {
   text-align: center;
-  color: #fff;
+  color: var(--scv-on-bg);
   padding: 48px 16px;
 }
 .scv-overview-empty h1 {

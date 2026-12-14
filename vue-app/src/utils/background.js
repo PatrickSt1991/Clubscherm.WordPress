@@ -1,9 +1,5 @@
-export function applyPersistentBackground() {
-  const backgroundUrl =
-    typeof window !== 'undefined' && window.scvConfig?.selectedBackground
-      ? window.scvConfig.selectedBackground
-      : '';
-
+/** Paint the page background behind the classic display screens. */
+export function applyPersistentBackground(backgroundUrl = '') {
   const html = document.documentElement;
 
   if (backgroundUrl) {

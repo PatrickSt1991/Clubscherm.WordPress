@@ -1,16 +1,174 @@
-/* ─── Design tokens ───────────────────────────────────────── */
-:root {
-  --font-sans: 'Inter', system-ui, -apple-system, Helvetica, Arial, sans-serif;
-  --c-primary:      #2563eb;
-  --c-primary-dark: #1d4ed8;
-  --c-primary-glow: rgba(37, 99, 235, 0.30);
-  --surface:        rgba(255, 255, 255, 0.93);
-  --surface-dim:    rgba(255, 255, 255, 0.80);
-  --ease: cubic-bezier(0.4, 0, 0.2, 1);
-  --dur:  0.22s;
+/* ═══════════════════════════════════════════════════════════════════════════
+   Sportlink Club Viewer — theme
+   ───────────────────────────────────────────────────────────────────────────
+   Every colour, font, radius, spacing and shadow is a --scv-* custom property
+   on the app root (.scv-display-wrapper). The defaults below are the classic
+   look; presets override them with [data-scv-theme] and the light/dark palette
+   with [data-scv-scheme]. Club colours, font and radius from the admin arrive
+   as inline variables on the same element.
+
+   Restyle from your WordPress theme, for example:
+     .scv-display-wrapper[data-scv-theme="modern"] { --scv-radius: 20px; }
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── Tokens: classic preset, light palette ──────────────────────────────── */
+.scv-display-wrapper {
+  /* Typography */
+  --scv-font: 'Inter', system-ui, -apple-system, Helvetica, Arial, sans-serif;
+  --scv-font-size: 18px;
+  --scv-title-size: 26px;
+  --scv-small-size: 12px;
+
+  /* Shape and spacing */
+  --scv-radius: 0px;
+  --scv-card-radius: max(var(--scv-radius), 8px);
+  --scv-gap: 16px;
+  --scv-row-pad-y: 18px;
+  --scv-row-pad-x: 10px;
+  --scv-team-pad-x: 16px;
+  --scv-logo-size: 56px;
+
+  /* Club colours (inline from the admin settings) */
+  --scv-primary: #1d4ed8;
+  --scv-primary-contrast: #ffffff;
+  --scv-accent: #f59e0b;
+  --scv-accent-contrast: #0f172a;
+
+  /* Palette: light */
+  --scv-canvas: transparent;
+  --scv-surface: #ffffff;
+  --scv-surface-alt: #f1f5f9;
+  --scv-text: #0f172a;
+  --scv-text-muted: #475569;
+  --scv-border: rgba(15, 23, 42, 0.12);
+  --scv-panel-bg: rgba(255, 255, 255, 0.94);
+  --scv-panel-text: #0f172a;
+  --scv-message-bg: rgba(255, 255, 255, 0.92);
+  --scv-message-text: #1e293b;
+  --scv-empty-text: #334155;
+  --scv-empty-muted: #64748b;
+  --scv-empty-shape: rgba(0, 0, 0, 0.08);
+  --scv-on-bg: rgba(255, 255, 255, 0.92);
+  --scv-on-bg-muted: #94a3b8;
+  --scv-win: #15803d;
+  --scv-loss: #b91c1c;
+  --scv-draw: #475569;
+
+  /* Depth */
+  --scv-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
+  --scv-shadow-panel: 0 3px 16px rgba(0, 0, 0, 0.22);
+  --scv-row-shadow: 0 3px 18px rgba(0, 0, 0, 0.55);
+  --scv-row-border: 3px solid rgba(0, 0, 0, 0.35);
+  --scv-text-shadow: 0 1px 4px rgba(0, 0, 0, 0.50);
+  --scv-header-border: 2px solid rgba(255, 255, 255, 0.18);
+  --scv-header-overlay: rgba(255, 255, 255, 0.14);
+  --scv-col-separator: inset -1px 0 0 rgba(0, 0, 0, 0.20);
+
+  /* Classic table columns (inline from the admin "Kolommen" settings) */
+  --scv-col-left-bg: #b40808;
+  --scv-col-left-text: #ffffff;
+  --scv-col-left-mid-bg: #000000;
+  --scv-col-left-mid-text: #ffffff;
+  --scv-col-mid-bg: #de0b0b;
+  --scv-col-mid-text: #ffffff;
+  --scv-col-right-mid-bg: #000000;
+  --scv-col-right-mid-text: #ffffff;
+  --scv-col-right-bg: #b40808;
+  --scv-col-right-text: #ffffff;
+  --scv-own-bg: #1a5c1a;
+  --scv-own-text: #ffffff;
+
+  /* Layout of the full-screen display screens */
+  --scv-min-height: 100vh;
+
+  /* Motion */
+  --scv-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --scv-dur: 0.22s;
 }
 
-/* ─── Reset (scoped to plugin wrapper) ───────────────────── */
+/* ─── Palette: dark ──────────────────────────────────────────────────────── */
+.scv-display-wrapper[data-scv-scheme="dark"] {
+  --scv-canvas: #0b1220;
+  --scv-surface: #1e293b;
+  --scv-surface-alt: #0f172a;
+  --scv-text: #f1f5f9;
+  --scv-text-muted: #cbd5e1;
+  --scv-border: rgba(241, 245, 249, 0.14);
+  --scv-panel-bg: rgba(15, 23, 42, 0.94);
+  --scv-panel-text: #f1f5f9;
+  --scv-message-bg: rgba(15, 23, 42, 0.92);
+  --scv-message-text: #e2e8f0;
+  --scv-empty-text: #e2e8f0;
+  --scv-empty-muted: #cbd5e1;
+  --scv-empty-shape: rgba(255, 255, 255, 0.12);
+  --scv-win: #4ade80;
+  --scv-loss: #f87171;
+  --scv-draw: #cbd5e1;
+}
+
+/* ─── Preset: classic (painted page background, no canvas) ───────────────── */
+.scv-display-wrapper[data-scv-theme="classic"] {
+  --scv-canvas: transparent;
+}
+
+/* ─── Presets: modern, compact and dark share the card-style palette mapping ─ */
+.scv-display-wrapper[data-scv-theme="modern"],
+.scv-display-wrapper[data-scv-theme="compact"],
+.scv-display-wrapper[data-scv-theme="dark"] {
+  --scv-on-bg: var(--scv-text);
+  --scv-on-bg-muted: var(--scv-text-muted);
+  --scv-panel-bg: var(--scv-surface);
+  --scv-panel-text: var(--scv-text);
+  --scv-message-bg: var(--scv-surface);
+  --scv-message-text: var(--scv-text);
+  --scv-empty-text: var(--scv-text);
+  --scv-empty-muted: var(--scv-text-muted);
+  --scv-text-shadow: none;
+  --scv-header-border: 0;
+  --scv-header-overlay: transparent;
+  --scv-col-separator: none;
+  --scv-row-shadow: none;
+  --scv-row-border: 1px solid var(--scv-border);
+  --scv-min-height: 0;
+
+  --scv-col-left-bg: var(--scv-surface-alt);
+  --scv-col-left-text: var(--scv-text);
+  --scv-col-left-mid-bg: var(--scv-surface);
+  --scv-col-left-mid-text: var(--scv-text);
+  --scv-col-mid-bg: var(--scv-primary);
+  --scv-col-mid-text: var(--scv-primary-contrast);
+  --scv-col-right-mid-bg: var(--scv-surface);
+  --scv-col-right-mid-text: var(--scv-text);
+  --scv-col-right-bg: var(--scv-surface-alt);
+  --scv-col-right-text: var(--scv-text);
+}
+
+.scv-display-wrapper[data-scv-theme="modern"],
+.scv-display-wrapper[data-scv-theme="dark"] {
+  --scv-radius: 12px;
+  --scv-font-size: 16px;
+  --scv-title-size: 22px;
+  --scv-row-pad-y: 14px;
+  --scv-logo-size: 44px;
+  --scv-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.10);
+  --scv-shadow-panel: var(--scv-shadow);
+}
+
+.scv-display-wrapper[data-scv-theme="compact"] {
+  --scv-radius: 4px;
+  --scv-font-size: 14px;
+  --scv-title-size: 17px;
+  --scv-small-size: 11px;
+  --scv-gap: 8px;
+  --scv-row-pad-y: 8px;
+  --scv-row-pad-x: 6px;
+  --scv-team-pad-x: 10px;
+  --scv-logo-size: 28px;
+  --scv-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  --scv-shadow-panel: none;
+}
+
+/* ─── Root (scoped to the plugin) ────────────────────────────────────────── */
 .scv-display-wrapper,
 .scv-display-wrapper * {
   box-sizing: border-box;
@@ -24,32 +182,58 @@
   text-align: center;
   overflow-x: hidden;
   background-size: cover;
-  font-family: var(--font-sans);
+  font-family: var(--scv-font);
   line-height: 1.5;
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.92);
+  color: var(--scv-on-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ─── Top bar ─────────────────────────────────────────────── */
-#topbar {
+/* The app root sits inside the shortcode's mount point (also .scv-display-wrapper). */
+.scv-root {
+  min-height: 0;
+  background: var(--scv-canvas);
+}
+.scv-root.scv-kiosk {
+  min-height: var(--scv-min-height);
+}
+.scv-root:not([data-scv-theme="classic"]) {
+  border-radius: var(--scv-radius);
+}
+/* Mount points of widgets that are not full-screen (set by PHP). */
+.scv-display-wrapper.scv-app--fluid {
+  min-height: 0;
+}
+.scv-root[data-scv-scheme="dark"]:not([data-scv-theme="classic"]) {
+  padding: var(--scv-gap);
+}
+
+/* ─── Top bar ─────────────────────────────────────────────────────────────── */
+.scv-display-wrapper #topbar,
+.scv-topbar {
   margin: 0;
   padding: 15px 32px;
   text-align: center;
   font-weight: 700;
-  font-size: 26px;
-  color: #0f172a;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 3px 16px rgba(0, 0, 0, 0.22);
+  font-size: var(--scv-title-size);
+  color: var(--scv-panel-text);
+  background: var(--scv-panel-bg);
+  box-shadow: var(--scv-shadow-panel);
+}
+.scv-root:not([data-scv-theme="classic"]) .scv-topbar {
+  border-radius: var(--scv-radius);
+  margin-bottom: var(--scv-gap);
+  padding: calc(var(--scv-gap) * 0.75) var(--scv-gap);
 }
 
-/* ─── Match container ─────────────────────────────────────── */
-#rcorners_matchinfo_fixed {
+/* ─── Match container ─────────────────────────────────────────────────────── */
+#rcorners_matchinfo_fixed,
+.scv-matches {
   width: 100%;
-  font-size: 18px;
+  font-size: var(--scv-font-size);
   font-weight: 600;
   position: relative;
 }
@@ -59,23 +243,23 @@
   letter-spacing: 0.07em;
   margin-bottom: 0;
   position: relative;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.18);
+  border-bottom: var(--scv-header-border);
 }
 
 .match-header::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--scv-header-overlay);
   pointer-events: none;
 }
 
-/* ─── Match entry rows ────────────────────────────────────── */
+/* ─── Table rows ──────────────────────────────────────────────────────────── */
 .matchEntry {
   display: flex;
   align-items: stretch;
-  border-bottom: 3px solid rgba(0, 0, 0, 0.35);
-  box-shadow: 0 3px 18px rgba(0, 0, 0, 0.55);
+  border-bottom: var(--scv-row-border);
+  box-shadow: var(--scv-row-shadow);
 }
 
 .matchCol {
@@ -84,19 +268,47 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.50);
-  box-shadow: inset -1px 0 0 rgba(0, 0, 0, 0.20);
+  text-shadow: var(--scv-text-shadow);
+  box-shadow: var(--scv-col-separator);
 }
 
-.col-date { flex: 2; padding: 18px 10px; letter-spacing: 0.03em; }
-.col-team { flex: 9; padding: 18px 16px; }
-.col-mid  { flex: 4; padding: 18px 10px; }
-.col-comp { flex: 3; padding: 18px 10px; letter-spacing: 0.04em; }
+.col-date { flex: 2; padding: var(--scv-row-pad-y) var(--scv-row-pad-x); letter-spacing: 0.03em; }
+.col-team { flex: 9; padding: var(--scv-row-pad-y) var(--scv-team-pad-x); }
+.col-mid  { flex: 4; padding: var(--scv-row-pad-y) var(--scv-row-pad-x); }
+.col-comp { flex: 3; padding: var(--scv-row-pad-y) var(--scv-row-pad-x); letter-spacing: 0.04em; }
 
 /* Last column — remove the right separator */
 .matchEntry > .matchCol:last-child { box-shadow: none; }
 
-/* ─── Club logo ───────────────────────────────────────────── */
+/* Column colours */
+.scv-sec-left      { background: var(--scv-col-left-bg);      color: var(--scv-col-left-text); }
+.scv-sec-left-mid  { background: var(--scv-col-left-mid-bg);  color: var(--scv-col-left-mid-text); }
+.scv-sec-mid       { background: var(--scv-col-mid-bg);       color: var(--scv-col-mid-text); }
+.scv-sec-right-mid { background: var(--scv-col-right-mid-bg); color: var(--scv-col-right-mid-text); }
+.scv-sec-right     { background: var(--scv-col-right-bg);     color: var(--scv-col-right-text); }
+.scv-own-team,
+.matchEntry > .scv-own-team { background: var(--scv-own-bg); color: var(--scv-own-text); font-weight: 700; }
+
+/* Card-style presets: one rounded block instead of separate shadowed rows */
+.scv-root:not([data-scv-theme="classic"]) .scv-table {
+  border-radius: var(--scv-radius);
+  overflow: hidden;
+  box-shadow: var(--scv-shadow);
+  background: var(--scv-surface);
+}
+.scv-root:not([data-scv-theme="classic"]) .match-header {
+  background: var(--scv-primary);
+  color: var(--scv-primary-contrast);
+}
+.scv-root:not([data-scv-theme="classic"]) .match-header > * {
+  background: transparent !important;
+  color: inherit !important;
+}
+.scv-root:not([data-scv-theme="classic"]) .matchEntry:last-child {
+  border-bottom: 0;
+}
+
+/* ─── Club logo ───────────────────────────────────────────────────────────── */
 .clublogo-wrap {
   flex: 0 0 64px;
   width: 64px;
@@ -107,20 +319,20 @@
 }
 
 .clublogo {
-  width: 56px;
-  height: 56px;
+  width: var(--scv-logo-size);
+  height: var(--scv-logo-size);
   display: block;
   object-fit: contain;
   object-position: center;
 }
 
-/* ─── Scrolling container ─────────────────────────────────── */
+/* ─── Scrolling container ─────────────────────────────────────────────────── */
 .scrollingContainer {
   overflow-y: hidden;
   position: relative;
 }
 
-/* ─── Standings ───────────────────────────────────────────── */
+/* ─── Standings ───────────────────────────────────────────────────────────── */
 .scv-standing-divider > div {
   flex: 1;
   padding: 10px 16px;
@@ -129,35 +341,38 @@
   text-align: center;
 }
 
-/* ─── Fade transition ─────────────────────────────────────── */
+/* ─── Fade transition ─────────────────────────────────────────────────────── */
 .fade-enter-active,
-.fade-leave-active { transition: opacity 0.4s var(--ease); }
+.fade-leave-active { transition: opacity 0.4s var(--scv-ease); }
 .fade-enter-from,
 .fade-leave-to     { opacity: 0; }
 
-/* ─── Loading / error state ───────────────────────────────── */
-#noMatchMessage {
+/* ─── Loading / error state ───────────────────────────────────────────────── */
+#noMatchMessage,
+.scv-message {
   text-align: center;
-  background: rgba(255, 255, 255, 0.92);
-  color: #1e293b;
+  background: var(--scv-message-bg);
+  color: var(--scv-message-text);
   padding: 32px 20px;
   box-sizing: border-box;
   width: 100%;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--scv-shadow);
+  border-radius: var(--scv-radius);
 }
 
-#noMatchMessage h1 {
+#noMatchMessage h1,
+.scv-message h1 {
   font-size: 1.3em;
   font-weight: 600;
   margin: 0;
-  color: #0f172a;
+  color: var(--scv-panel-text);
 }
 
-/* ─── Empty state ─────────────────────────────────────────── */
+/* ─── Empty state ─────────────────────────────────────────────────────────── */
 .no-matches-container {
   text-align: center;
   padding: 2.5rem 1rem 2rem;
-  color: #334155;
+  color: var(--scv-empty-text);
 }
 
 .calendar-icon {
@@ -173,11 +388,15 @@
   50%       { transform: translateY(-10px); }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .calendar-icon { animation: none; }
+}
+
 .calendar-page {
   width: 100%;
   height: 100%;
   background: rgba(0, 0, 0, 0.05);
-  border: 1px solid rgba(0, 0, 0, 0.10);
+  border: 1px solid var(--scv-border);
   padding: 14px;
   box-sizing: border-box;
   position: relative;
@@ -190,7 +409,7 @@
   height: 100%;
 }
 
-.grid-cell         { background: rgba(0, 0, 0, 0.08); }
+.grid-cell { background: var(--scv-empty-shape); }
 
 .calendar-spine {
   position: absolute;
@@ -201,17 +420,22 @@
   background: rgba(0, 0, 0, 0.12);
 }
 
-.calh2 { margin: 0 0 0.5rem; font-size: 1.1em; font-weight: 700; color: #0f172a; }
-.calp  { margin: 0; font-size: 0.88em; color: #64748b; line-height: 1.65; }
+.calh2 { margin: 0 0 0.5rem; font-size: 1.1em; font-weight: 700; color: var(--scv-panel-text); }
+.calp  { margin: 0; font-size: 0.88em; color: var(--scv-empty-muted); line-height: 1.65; }
 
-/* ─── Sponsor bar ─────────────────────────────────────────── */
+/* ─── Sponsor bar ─────────────────────────────────────────────────────────── */
 .sponsor-bar-container {
   overflow: hidden;
   width: 100%;
   display: flex;
   flex-direction: column;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--scv-panel-bg);
   box-shadow: 0 -3px 16px rgba(0, 0, 0, 0.22);
+}
+.scv-root:not([data-scv-theme="classic"]) .sponsor-bar-container {
+  margin-top: var(--scv-gap);
+  border-radius: var(--scv-radius);
+  box-shadow: var(--scv-shadow);
 }
 
 .sponsor-bar {
@@ -237,35 +461,441 @@
   object-fit: contain;
 }
 
-.copyright {
-  font-size: 12px;
-  font-weight: 400;
-  color: #94a3b8;
-  text-align: center;
-  padding: 6px 20px 8px;
-  margin: 0;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
+/* ─── Logos ───────────────────────────────────────────────────────────────── */
+.scv-logo {
+  flex: 0 0 auto;
+}
+.scv-logo--initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--scv-logo-size);
+  height: var(--scv-logo-size);
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: calc(var(--scv-logo-size) * 0.36);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-shadow: none;
 }
 
-.copyright a { color: inherit; }
+/* ─── Shared bits ─────────────────────────────────────────────────────────── */
+.scv-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 
-/* ─── Mobile (≤700px): card layout for match-display ──────── */
+.scv-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--scv-surface-alt);
+  color: var(--scv-text-muted);
+  font-size: var(--scv-small-size);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.scv-badge--side {
+  background: var(--scv-accent);
+  color: var(--scv-accent-contrast);
+}
+
+.scv-chip {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--scv-surface-alt);
+  color: var(--scv-text);
+  font-size: var(--scv-small-size);
+}
+.scv-chip__label { color: var(--scv-text-muted); font-weight: 500; }
+.scv-chip__value { font-weight: 700; }
+
+.scv-score,
+.scv-time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* ─── Cards layout ────────────────────────────────────────────────────────── */
+.scv-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--scv-gap);
+  padding: var(--scv-gap) 0;
+  text-align: left;
+}
+.scv-root[data-scv-theme="classic"] .scv-card-grid {
+  padding: var(--scv-gap);
+}
+
+.scv-card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--scv-gap) * 0.75);
+  padding: var(--scv-gap);
+  background: var(--scv-surface);
+  color: var(--scv-text);
+  border: 1px solid var(--scv-border);
+  border-radius: var(--scv-card-radius);
+  box-shadow: var(--scv-shadow);
+  font-size: var(--scv-font-size);
+  font-weight: 500;
+}
+
+.scv-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--scv-text-muted);
+  font-size: calc(var(--scv-font-size) * 0.85);
+  font-weight: 600;
+}
+.scv-card__date { margin-right: auto; }
+.scv-card__date::first-letter,
+.scv-list-item__day::first-letter { text-transform: uppercase; }
+
+.scv-card__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--scv-gap);
+}
+
+.scv-card__team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  text-align: center;
+}
+.scv-card__name {
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.scv-card__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: var(--scv-radius);
+  background: var(--scv-primary);
+  color: var(--scv-primary-contrast);
+  min-width: 72px;
+}
+.scv-card__center .scv-score,
+.scv-card__center .scv-time {
+  font-size: 1.5em;
+  line-height: 1.1;
+}
+.scv-card__center-label {
+  font-size: var(--scv-small-size);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+}
+
+.scv-card__details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+/* Result colouring from the own club's point of view */
+.scv-match--winst .scv-card__center { background: var(--scv-win); color: #ffffff; }
+.scv-match--gelijk .scv-card__center { background: var(--scv-draw); color: #ffffff; }
+.scv-match--verlies .scv-card__center { background: var(--scv-loss); color: #ffffff; }
+.scv-root[data-scv-scheme="dark"] .scv-match--winst .scv-card__center,
+.scv-root[data-scv-scheme="dark"] .scv-match--gelijk .scv-card__center,
+.scv-root[data-scv-scheme="dark"] .scv-match--verlies .scv-card__center { color: #0f172a; }
+
+/* ─── List layout ─────────────────────────────────────────────────────────── */
+.scv-list {
+  display: flex;
+  flex-direction: column;
+  background: var(--scv-surface);
+  color: var(--scv-text);
+  border: 1px solid var(--scv-border);
+  border-radius: var(--scv-radius);
+  box-shadow: var(--scv-shadow);
+  overflow: hidden;
+  text-align: left;
+}
+.scv-root[data-scv-theme="classic"] .scv-list {
+  margin: var(--scv-gap);
+}
+
+.scv-list-item {
+  display: grid;
+  grid-template-columns: minmax(64px, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--scv-gap);
+  padding: var(--scv-row-pad-y) var(--scv-gap);
+  border-bottom: 1px solid var(--scv-border);
+  font-size: var(--scv-font-size);
+  font-weight: 500;
+}
+.scv-list-item:last-child { border-bottom: 0; }
+.scv-list-item:nth-child(even) { background: var(--scv-surface-alt); }
+
+.scv-list-item__when {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.scv-list-item__day {
+  color: var(--scv-text-muted);
+  font-size: calc(var(--scv-font-size) * 0.85);
+}
+.scv-list-item__time { font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.scv-list-item__teams {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.scv-list-item__team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  --scv-logo-size: calc(var(--scv-font-size) * 1.5);
+}
+.scv-list-item__name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scv-list-item__end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.scv-list-item__end .scv-score {
+  padding: 2px 10px;
+  border-radius: var(--scv-radius);
+  background: var(--scv-primary);
+  color: var(--scv-primary-contrast);
+}
+.scv-match--winst .scv-list-item__end .scv-score { background: var(--scv-win); color: #ffffff; }
+.scv-match--verlies .scv-list-item__end .scv-score { background: var(--scv-loss); color: #ffffff; }
+.scv-match--gelijk .scv-list-item__end .scv-score { background: var(--scv-draw); color: #ffffff; }
+.scv-root[data-scv-scheme="dark"] .scv-match--winst .scv-list-item__end .scv-score,
+.scv-root[data-scv-scheme="dark"] .scv-match--verlies .scv-list-item__end .scv-score,
+.scv-root[data-scv-scheme="dark"] .scv-match--gelijk .scv-list-item__end .scv-score { color: #0f172a; }
+.scv-list-item__sub {
+  color: var(--scv-text-muted);
+  font-size: var(--scv-small-size);
+}
+.scv-list-item__rooms { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ─── Widgets (next match, results page, team page) ──────────────────────── */
+.scv-widget {
+  text-align: left;
+  color: var(--scv-on-bg);
+}
+.scv-widget .scv-card-grid { padding-left: 0; padding-right: 0; }
+.scv-root[data-scv-theme="classic"] .scv-widget { padding: var(--scv-gap); }
+
+.scv-card__title {
+  margin: 0;
+  font-size: calc(var(--scv-font-size) * 1.1);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--scv-text);
+}
+.scv-card__note {
+  margin: 0;
+  padding-top: calc(var(--scv-gap) * 0.5);
+  border-top: 1px solid var(--scv-border);
+  color: var(--scv-text-muted);
+  font-size: calc(var(--scv-font-size) * 0.85);
+  text-align: center;
+}
+.scv-card--empty p { margin: 0; color: var(--scv-text-muted); }
+
+.scrollingContainer.scv-scroll-manual { overflow-y: auto; }
+
+/* Filters */
+.scv-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: calc(var(--scv-gap) * 0.75);
+  margin: 0 0 var(--scv-gap);
+  padding: calc(var(--scv-gap) * 0.75);
+  background: var(--scv-surface);
+  color: var(--scv-text);
+  border: 1px solid var(--scv-border);
+  border-radius: var(--scv-radius);
+  box-shadow: var(--scv-shadow);
+}
+.scv-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: min(100%, 160px);
+  flex: 1 1 160px;
+}
+.scv-filter__label {
+  font-size: var(--scv-small-size);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--scv-text-muted);
+}
+.scv-filter__control {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--scv-border);
+  border-radius: max(4px, calc(var(--scv-radius) * 0.6));
+  background: var(--scv-surface-alt);
+  color: var(--scv-text);
+  font: inherit;
+  font-size: max(16px, var(--scv-font-size));
+}
+.scv-filter__control:focus-visible,
+.scv-tab:focus-visible,
+.scv-link-button:focus-visible,
+.scv-tab-panel:focus-visible {
+  outline: 3px solid var(--scv-accent);
+  outline-offset: 2px;
+}
+.scv-filters__count {
+  margin: 0 0 8px auto;
+  color: var(--scv-text-muted);
+  font-size: var(--scv-small-size);
+}
+
+/* Tabs */
+.scv-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: var(--scv-gap);
+  padding: 4px;
+  background: var(--scv-surface);
+  border: 1px solid var(--scv-border);
+  border-radius: calc(var(--scv-radius) + 4px);
+  box-shadow: var(--scv-shadow);
+}
+.scv-tab {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: var(--scv-radius);
+  background: transparent;
+  color: var(--scv-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.scv-tab:hover { background: var(--scv-surface-alt); }
+.scv-tab--active,
+.scv-tab--active:hover {
+  background: var(--scv-primary);
+  color: var(--scv-primary-contrast);
+}
+.scv-tab-panel { outline: none; }
+
+/* Team page: standing summary */
+.scv-team-standing__position {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+}
+.scv-team-standing__rank {
+  font-size: 2.4em;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--scv-primary);
+}
+.scv-root[data-scv-scheme="dark"] .scv-team-standing__rank { color: var(--scv-text); }
+.scv-team-standing__points,
+.scv-team-standing__pending { color: var(--scv-text-muted); margin: 0; }
+.scv-link-button {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--scv-text);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.scv-team-standings-table .scv-standings-box {
+  border-radius: var(--scv-radius);
+  overflow: hidden;
+}
+
+/* ─── Powered by ──────────────────────────────────────────────────────────── */
+.scv-powered-by {
+  margin: 0;
+  padding: 6px 20px 8px;
+  font-size: 12px;
+  font-weight: 400;
+  text-align: center;
+}
+.scv-powered-by a {
+  color: var(--scv-on-bg-muted);
+  text-decoration: none;
+}
+.scv-powered-by a:hover,
+.scv-powered-by a:focus-visible {
+  text-decoration: underline;
+}
+
+/* ═══ Mobile (≤700px) ═══════════════════════════════════════════════════════ */
 @media (max-width: 700px) {
-  #scv-match-display #topbar {
-    font-size: 18px;
+  .scv-display-wrapper #topbar,
+  .scv-topbar {
+    font-size: max(18px, calc(var(--scv-title-size) * 0.7));
     padding: 10px 16px;
   }
 
-  #scv-match-display #rcorners_matchinfo_fixed {
-    font-size: 14px;
+  .scv-matches {
+    font-size: min(14px, var(--scv-font-size));
     font-weight: 600;
   }
 
-  /* Column header row is meaningless once rows become cards */
-  #scv-match-display .matchEntry.match-header { display: none; }
+  /* Cards and lists: tighter spacing so names keep their width */
+  .scv-root[data-scv-scheme="dark"]:not([data-scv-theme="classic"]) { padding: 8px; }
+  .scv-card { padding: 12px; gap: 8px; }
+  .scv-card__body { gap: 8px; }
+  .scv-card__center { min-width: 60px; padding: 6px 8px; }
+  .scv-card__center .scv-score,
+  .scv-card__center .scv-time { font-size: 1.3em; }
+  .scv-list-item { gap: 10px; padding-left: 10px; padding-right: 10px; }
 
-  /* Re-flow each match row into a stacked card */
-  #scv-match-display .matchEntry {
+  /* ── Programma / uitslagen table: re-flow each row into a stacked card ── */
+  .scv-matches--program .matchEntry.match-header,
+  .scv-matches--results .matchEntry.match-header { display: none; }
+
+  .scv-matches--program .matchEntry,
+  .scv-matches--results .matchEntry {
     display: grid;
     grid-template-columns: 56px 1fr;
     grid-template-areas:
@@ -275,14 +905,14 @@
       "awayLog  awayName"
       "comp     comp";
     margin: 0 8px 12px;
-    border-radius: 8px;
+    border-radius: var(--scv-card-radius);
     overflow: hidden;
     border-bottom: none;
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
   }
 
-  /* Date row: full-width header */
-  #scv-match-display .matchEntry > .col-date {
+  .scv-matches--program .matchEntry > .col-date,
+  .scv-matches--results .matchEntry > .col-date {
     grid-area: date;
     flex: unset !important;
     padding: 10px 14px !important;
@@ -291,33 +921,39 @@
     box-shadow: none !important;
   }
 
-  /* Home/away logo cells */
-  #scv-match-display .matchEntry > .clublogo-wrap--home { grid-area: homeLog; }
-  #scv-match-display .matchEntry > .clublogo-wrap--away { grid-area: awayLog; }
-  #scv-match-display .matchEntry > .clublogo-wrap {
+  .scv-matches--program .matchEntry > .clublogo-wrap--home,
+  .scv-matches--results .matchEntry > .clublogo-wrap--home { grid-area: homeLog; }
+  .scv-matches--program .matchEntry > .clublogo-wrap--away,
+  .scv-matches--results .matchEntry > .clublogo-wrap--away { grid-area: awayLog; }
+  .scv-matches--program .matchEntry > .clublogo-wrap,
+  .scv-matches--results .matchEntry > .clublogo-wrap {
     flex: unset !important;
     width: auto !important;
     padding: 6px 0 6px 10px;
   }
-  #scv-match-display .matchEntry .clublogo {
+  .scv-matches--program .matchEntry .clublogo,
+  .scv-matches--results .matchEntry .clublogo {
     width: 38px;
     height: 38px;
   }
 
-  /* Team name cells: left-aligned next to their logo */
-  #scv-match-display .matchEntry > .col-home,
-  #scv-match-display .matchEntry > .col-away {
+  .scv-matches--program .matchEntry > .col-home,
+  .scv-matches--program .matchEntry > .col-away,
+  .scv-matches--results .matchEntry > .col-home,
+  .scv-matches--results .matchEntry > .col-away {
     flex: unset !important;
     padding: 10px 12px !important;
     justify-content: flex-start;
     text-align: left;
     font-size: 1.05em;
   }
-  #scv-match-display .matchEntry > .col-home { grid-area: homeName; }
-  #scv-match-display .matchEntry > .col-away   { grid-area: awayName; }
+  .scv-matches--program .matchEntry > .col-home,
+  .scv-matches--results .matchEntry > .col-home { grid-area: homeName; }
+  .scv-matches--program .matchEntry > .col-away,
+  .scv-matches--results .matchEntry > .col-away { grid-area: awayName; }
 
-  /* Middle row (Aanvang / Uitslag) — slim separator between teams */
-  #scv-match-display .matchEntry > .col-mid {
+  .scv-matches--program .matchEntry > .col-mid,
+  .scv-matches--results .matchEntry > .col-mid {
     grid-area: mid;
     flex: unset !important;
     padding: 4px 12px !important;
@@ -327,8 +963,8 @@
     box-shadow: none !important;
   }
 
-  /* Competition row: footer */
-  #scv-match-display .matchEntry > .col-comp {
+  .scv-matches--program .matchEntry > .col-comp,
+  .scv-matches--results .matchEntry > .col-comp {
     grid-area: comp;
     flex: unset !important;
     padding: 6px 12px !important;
@@ -338,20 +974,10 @@
     box-shadow: none !important;
   }
 
-  /* ── Prematch: card layout (no logos, kleedkamers replace the logo cells) ── */
-  #scv-prematch-display #topbar {
-    font-size: 18px;
-    padding: 10px 16px;
-  }
+  /* ── Voorwedstrijd table: kleedkamers replace the logo cells ── */
+  .scv-matches--prematch .matchEntry.match-header { display: none; }
 
-  #scv-prematch-display #rcorners_matchinfo_fixed {
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  #scv-prematch-display .matchEntry.match-header { display: none; }
-
-  #scv-prematch-display .matchEntry {
+  .scv-matches--prematch .matchEntry {
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-areas:
@@ -360,14 +986,13 @@
       "awayNm  awayKk"
       "veld    veld";
     margin: 0 8px 12px;
-    border-radius: 8px;
+    border-radius: var(--scv-card-radius);
     overflow: hidden;
     border-bottom: none;
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
   }
 
-  /* Aanvang (date) and Veld span the full card width */
-  #scv-prematch-display .matchEntry > .col-date {
+  .scv-matches--prematch .matchEntry > .col-date {
     grid-area: date;
     flex: unset !important;
     padding: 10px 14px !important;
@@ -376,7 +1001,7 @@
     box-shadow: none !important;
   }
 
-  #scv-prematch-display .matchEntry > .col-veld {
+  .scv-matches--prematch .matchEntry > .col-veld {
     grid-area: veld;
     flex: unset !important;
     padding: 6px 12px !important;
@@ -386,21 +1011,19 @@
     box-shadow: none !important;
   }
 
-  /* Team names: left side */
-  #scv-prematch-display .matchEntry > .col-home,
-  #scv-prematch-display .matchEntry > .col-away {
+  .scv-matches--prematch .matchEntry > .col-home,
+  .scv-matches--prematch .matchEntry > .col-away {
     flex: unset !important;
     padding: 10px 12px !important;
     justify-content: flex-start;
     text-align: left;
     font-size: 1.05em;
   }
-  #scv-prematch-display .matchEntry > .col-home { grid-area: homeNm; }
-  #scv-prematch-display .matchEntry > .col-away   { grid-area: awayNm; }
+  .scv-matches--prematch .matchEntry > .col-home { grid-area: homeNm; }
+  .scv-matches--prematch .matchEntry > .col-away { grid-area: awayNm; }
 
-  /* Kleedkamer values: right side, fixed-min width chip */
-  #scv-prematch-display .matchEntry > .col-mid,
-  #scv-prematch-display .matchEntry > .col-right {
+  .scv-matches--prematch .matchEntry > .col-mid,
+  .scv-matches--prematch .matchEntry > .col-right {
     flex: unset !important;
     padding: 10px 14px !important;
     font-size: 0.95em;
@@ -408,52 +1031,41 @@
     text-align: center;
     box-shadow: none !important;
   }
-  #scv-prematch-display .matchEntry > .col-mid { grid-area: homeKk; }
-  #scv-prematch-display .matchEntry > .col-right { grid-area: awayKk; }
+  .scv-matches--prematch .matchEntry > .col-mid { grid-area: homeKk; }
+  .scv-matches--prematch .matchEntry > .col-right { grid-area: awayKk; }
 
-  /* ── Standings: keep tabular, shrink, allow horizontal swipe ──────────── */
-  #scv-standing-display #topbar,
-  #scv-standings-overview #topbar {
-    font-size: 18px;
-    padding: 10px 16px;
-  }
-
-  #scv-standing-display #rcorners_matchinfo_fixed {
+  /* ── Standings: keep tabular, shrink, allow horizontal swipe ── */
+  .scv-standings-single {
     font-size: 12px;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
-  #scv-standing-display .matchEntry { min-width: max-content; }
-  #scv-standing-display .matchEntry > * {
+  .scv-standings-single .matchEntry { min-width: max-content; }
+  .scv-standings-single .matchEntry > * {
     padding-top: 8px !important;
     padding-bottom: 8px !important;
     padding-left: 6px !important;
     padding-right: 6px !important;
   }
 
-  /* Hide goalsFor (+) and goalsAgainst (-) columns on mobile.
-     +/- (diff) and Pts carry the meaningful summary; dropping the raw
-     totals lets the rest fit without horizontal scroll. */
-  #scv-standing-display .scv-goal-for,
-  #scv-standing-display .scv-goal-against,
-  #scv-standings-overview .scv-goal-for,
-  #scv-standings-overview .scv-goal-against {
+  /* +/- (diff) and Pts carry the summary; drop the raw goal totals on mobile. */
+  .scv-display-wrapper .scv-goal-for,
+  .scv-display-wrapper .scv-goal-against {
     display: none !important;
   }
 
-  /* Standings Overview: stack the team boxes into a single column.
-     Inline grid-template-columns from Vue requires !important to override. */
-  #scv-standings-overview .scv-overview-grid {
+  /* Standings overview: stack the team boxes (inline grid columns need !important). */
+  .scv-overview-grid {
     grid-template-columns: 1fr !important;
     gap: 12px;
   }
-  #scv-standings-overview .scv-standings-box {
+  .scv-overview-grid .scv-standings-box {
     font-size: 12px;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
-  #scv-standings-overview .scv-standings-box .matchEntry { min-width: max-content; }
-  #scv-standings-overview .scv-standings-box .matchEntry > * {
+  .scv-overview-grid .scv-standings-box .matchEntry { min-width: max-content; }
+  .scv-overview-grid .scv-standings-box .matchEntry > * {
     padding-top: 6px !important;
     padding-bottom: 6px !important;
     padding-left: 5px !important;

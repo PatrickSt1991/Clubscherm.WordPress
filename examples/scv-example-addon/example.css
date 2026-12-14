@@ -1,0 +1,28 @@
+/*
+ * Voorbeeld-styling voor Sportlink Club Viewer.
+ * Alles wat je hier ziet werkt ook vanuit het Extra CSS-veld van je thema.
+ */
+
+/* Variabelen aanpassen voor één stijl. */
+.scv-display-wrapper[data-scv-theme="modern"] {
+  --scv-radius: 20px;
+  --scv-gap: 20px;
+}
+
+/* Thuiswedstrijden een gekleurde rand geven (kaarten en lijst). */
+.scv-card.scv-match--thuis {
+  border-left: 6px solid var(--scv-primary);
+}
+
+/* Winst groen, verlies rood in de klassieke tabel. */
+.matchEntry.scv-match--winst .col-mid { background: #15803d; color: #fff; }
+.matchEntry.scv-match--verlies .col-mid { background: #b91c1c; color: #fff; }
+
+/* Eén team uitlichten via het data-attribuut. */
+.scv-match[data-team$="JO11-1"] .scv-card__title::after {
+  content: " ★";
+  color: var(--scv-accent);
+}
+
+.scv-example-heading { margin-bottom: 0.5em; }
+.scv-example-note { font-size: 0.9em; opacity: 0.8; }

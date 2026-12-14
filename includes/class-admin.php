@@ -88,6 +88,10 @@ class SCV_Admin {
         register_setting( 'scv_style', 'scv_own_team_colors', [
             'sanitize_callback' => [ __CLASS__, 'sanitize_own_team_colors' ],
         ] );
+        register_setting( 'scv_style', 'scv_theme', [
+            'sanitize_callback' => [ __CLASS__, 'sanitize_theme' ],
+        ] );
+        register_setting( 'scv_style', 'scv_powered_by', [ 'sanitize_callback' => 'absint' ] );
 
         // ── Sponsors ──────────────────────────────────────────────────────────
         register_setting( 'scv_sponsors_group', 'scv_sponsors', [
@@ -164,6 +168,77 @@ class SCV_Admin {
         ];
     }
 
+    // ── Theme (presets, club colours, font, radius, layout) ────────────────
+
+    /** Preset slug => label. Keep in sync with vue-app/src/theme/themes.js. */
+    public static function get_theme_presets(): array {
+        return [
+            'classic' => __( 'Klassiek — de vertrouwde tabel op een schermvullende achtergrond', 'sportlink-club-viewer' ),
+            'modern'  => __( 'Modern — kaarten met afgeronde hoeken, past in elke site', 'sportlink-club-viewer' ),
+            'compact' => __( 'Compact — dichte lijst, handig in een zijbalk', 'sportlink-club-viewer' ),
+            'dark'    => __( 'Donker — kaarten op een donkere achtergrond', 'sportlink-club-viewer' ),
+        ];
+    }
+
+    public static function get_theme_fonts(): array {
+        return [
+            'default'   => __( 'Standaard (systeemlettertype)', 'sportlink-club-viewer' ),
+            'inherit'   => __( 'Lettertype van je WordPress-thema', 'sportlink-club-viewer' ),
+            'serif'     => __( 'Schreef (serif)', 'sportlink-club-viewer' ),
+            'rounded'   => __( 'Afgerond', 'sportlink-club-viewer' ),
+            'condensed' => __( 'Smal (condensed)', 'sportlink-club-viewer' ),
+        ];
+    }
+
+    public static function get_layouts(): array {
+        return [
+            'table' => __( 'Tabel', 'sportlink-club-viewer' ),
+            'cards' => __( 'Kaarten', 'sportlink-club-viewer' ),
+            'list'  => __( 'Lijst', 'sportlink-club-viewer' ),
+        ];
+    }
+
+    public static function theme_defaults(): array {
+        return [
+            'preset'  => 'classic',
+            'mode'    => 'light',
+            'primary' => '#1d4ed8',
+            'accent'  => '#f59e0b',
+            'font'    => 'default',
+            'radius'  => '',
+            'layout'  => '',
+        ];
+    }
+
+    /** Saved theme settings merged over the defaults (classic look for existing installs). */
+    public static function get_theme(): array {
+        return array_merge( self::theme_defaults(), (array) get_option( 'scv_theme', [] ) );
+    }
+
+    public static function sanitize_theme( $input ) {
+        $input    = is_array( $input ) ? $input : [];
+        $defaults = self::theme_defaults();
+
+        $radius = isset( $input['radius'] ) ? trim( (string) $input['radius'] ) : '';
+        $layout = isset( $input['layout'] ) ? (string) $input['layout'] : '';
+
+        return [
+            'preset'  => self::pick( $input['preset'] ?? '', array_keys( self::get_theme_presets() ), $defaults['preset'] ),
+            'mode'    => self::pick( $input['mode'] ?? '', [ 'light', 'dark', 'auto' ], $defaults['mode'] ),
+            'primary' => sanitize_hex_color( $input['primary'] ?? '' ) ?: $defaults['primary'],
+            'accent'  => sanitize_hex_color( $input['accent'] ?? '' ) ?: $defaults['accent'],
+            'font'    => self::pick( $input['font'] ?? '', array_keys( self::get_theme_fonts() ), $defaults['font'] ),
+            'radius'  => $radius === '' ? '' : max( 0, min( 32, (int) $radius ) ),
+            'layout'  => array_key_exists( $layout, self::get_layouts() ) ? $layout : '',
+        ];
+    }
+
+    /** $value when it is one of $allowed, otherwise $fallback. */
+    public static function pick( $value, array $allowed, string $fallback ): string {
+        $value = (string) $value;
+        return in_array( $value, $allowed, true ) ? $value : $fallback;
+    }
+
     public static function sanitize_sponsors( $input ) {
         if ( ! is_array( $input ) ) return [];
         return array_values( array_filter( array_map( 'esc_url_raw', $input ) ) );
@@ -186,7 +261,7 @@ class SCV_Admin {
         ?>
         <div class="wrap scv-wrap">
             <h1>
-                <span class="scv-logo">⚽</span>
+                <span class="scv-admin-logo">⚽</span>
                 <?php esc_html_e( 'Sportlink Club Viewer', 'sportlink-club-viewer' ); ?>
                 <span id="scv-status-dot" data-status="<?php echo esc_attr( $dot_status ); ?>" title="<?php esc_attr_e( 'Verbindingsstatus', 'sportlink-club-viewer' ); ?>"></span>
             </h1>
@@ -760,9 +835,12 @@ class SCV_Admin {
         <form method="post" action="options.php" id="scv-style-form">
             <?php settings_fields( 'scv_style' ); ?>
 
+            <?php self::render_theme_section(); ?>
+
             <div class="scv-section">
                 <h2><?php esc_html_e( 'Kolommen', 'sportlink-club-viewer' ); ?></h2>
                 <p class="description"><?php esc_html_e( 'Stel kleur, breedte en zichtbaarheid in per kolom. Breedte is een verhouding: hogere waarde = bredere kolom.', 'sportlink-club-viewer' ); ?></p>
+                <p class="description"><?php esc_html_e( 'De kolomkleuren horen bij de stijl Klassiek. De andere stijlen kleuren de tabel met je clubkleuren.', 'sportlink-club-viewer' ); ?></p>
 
                 <!-- Live preview -->
                 <div class="scv-color-preview" id="scv-color-preview">
@@ -890,6 +968,137 @@ class SCV_Admin {
 
             <?php submit_button( __( 'Stijl opslaan', 'sportlink-club-viewer' ) ); ?>
         </form>
+        <?php
+    }
+
+    /**
+     * Theme settings plus a live preview: the real front-end bundle, mounted
+     * with sample data, that admin.js updates on every change.
+     */
+    private static function render_theme_section() {
+        $t      = self::get_theme();
+        $layout = $t['layout'];
+
+        $preview_config = self::build_vue_config( 'match-display', [
+            'preview'            => true,
+            'enableScreenSwitch' => false,
+            'displayHeight'      => 0,
+        ] );
+        $background = (string) get_option( 'scv_background_url', '' );
+        $preview_bg = $background !== ''
+            ? 'linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url(' . esc_url( $background ) . ') center / cover no-repeat'
+            : 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)';
+        ?>
+        <div class="scv-section scv-theme-section">
+            <h2><?php esc_html_e( 'Thema', 'sportlink-club-viewer' ); ?></h2>
+            <p class="description"><?php esc_html_e( 'Kies een stijl en je clubkleuren. Per shortcode kun je afwijken met theme="modern" of layout="cards".', 'sportlink-club-viewer' ); ?></p>
+
+            <div class="scv-theme-grid">
+                <table class="form-table" role="presentation">
+                    <tr>
+                        <th scope="row"><label for="scv_theme_preset"><?php esc_html_e( 'Stijl', 'sportlink-club-viewer' ); ?></label></th>
+                        <td>
+                            <select id="scv_theme_preset" name="scv_theme[preset]" class="scv-theme-input" data-theme-key="theme">
+                                <?php foreach ( self::get_theme_presets() as $slug => $label ) : ?>
+                                    <option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $t['preset'], $slug ); ?>><?php echo esc_html( $label ); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><label for="scv_theme_mode"><?php esc_html_e( 'Licht of donker', 'sportlink-club-viewer' ); ?></label></th>
+                        <td>
+                            <select id="scv_theme_mode" name="scv_theme[mode]" class="scv-theme-input" data-theme-key="themeMode">
+                                <option value="light" <?php selected( $t['mode'], 'light' ); ?>><?php esc_html_e( 'Licht', 'sportlink-club-viewer' ); ?></option>
+                                <option value="dark" <?php selected( $t['mode'], 'dark' ); ?>><?php esc_html_e( 'Donker', 'sportlink-club-viewer' ); ?></option>
+                                <option value="auto" <?php selected( $t['mode'], 'auto' ); ?>><?php esc_html_e( 'Automatisch (volgt de bezoeker)', 'sportlink-club-viewer' ); ?></option>
+                            </select>
+                            <p class="description"><?php esc_html_e( 'De stijl Donker is altijd donker.', 'sportlink-club-viewer' ); ?></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><?php esc_html_e( 'Clubkleuren', 'sportlink-club-viewer' ); ?></th>
+                        <td class="scv-color-row">
+                            <span class="scv-color-label"><?php esc_html_e( 'Primair', 'sportlink-club-viewer' ); ?></span>
+                            <input type="text" name="scv_theme[primary]" value="<?php echo esc_attr( $t['primary'] ); ?>"
+                                   class="scv-color-picker scv-theme-input" data-theme-key="primaryColor">
+                            &nbsp;&nbsp;
+                            <span class="scv-color-label"><?php esc_html_e( 'Accent', 'sportlink-club-viewer' ); ?></span>
+                            <input type="text" name="scv_theme[accent]" value="<?php echo esc_attr( $t['accent'] ); ?>"
+                                   class="scv-color-picker scv-theme-input" data-theme-key="accentColor">
+                            <p class="description"><?php esc_html_e( 'De tekstkleur op je clubkleuren wordt automatisch gekozen, zodat alles goed leesbaar blijft.', 'sportlink-club-viewer' ); ?></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><label for="scv_theme_font"><?php esc_html_e( 'Lettertype', 'sportlink-club-viewer' ); ?></label></th>
+                        <td>
+                            <select id="scv_theme_font" name="scv_theme[font]" class="scv-theme-input" data-theme-key="fontFamily">
+                                <?php foreach ( self::get_theme_fonts() as $slug => $label ) : ?>
+                                    <option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $t['font'], $slug ); ?>><?php echo esc_html( $label ); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><label for="scv_theme_radius"><?php esc_html_e( 'Hoekafronding', 'sportlink-club-viewer' ); ?></label></th>
+                        <td>
+                            <input type="number" id="scv_theme_radius" name="scv_theme[radius]" min="0" max="32" step="1"
+                                   value="<?php echo esc_attr( (string) $t['radius'] ); ?>"
+                                   placeholder="<?php esc_attr_e( 'stijl', 'sportlink-club-viewer' ); ?>"
+                                   class="small-text scv-theme-input" data-theme-key="borderRadius"> px
+                            <p class="description"><?php esc_html_e( 'Leeg laten om de afronding van de stijl te gebruiken.', 'sportlink-club-viewer' ); ?></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><label for="scv_theme_layout"><?php esc_html_e( 'Standaardweergave', 'sportlink-club-viewer' ); ?></label></th>
+                        <td>
+                            <select id="scv_theme_layout" name="scv_theme[layout]" class="scv-theme-input" data-theme-key="layout">
+                                <option value="" <?php selected( $layout, '' ); ?>><?php esc_html_e( 'Volgt de stijl', 'sportlink-club-viewer' ); ?></option>
+                                <?php foreach ( self::get_layouts() as $slug => $label ) : ?>
+                                    <option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $layout, $slug ); ?>><?php echo esc_html( $label ); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <p class="description"><?php esc_html_e( 'Voor programma, uitslagen en voorwedstrijdinformatie.', 'sportlink-club-viewer' ); ?></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><?php esc_html_e( 'Vermelding', 'sportlink-club-viewer' ); ?></th>
+                        <td>
+                            <label>
+                                <input type="checkbox" name="scv_powered_by" value="1" class="scv-theme-input" data-theme-key="poweredBy"
+                                    <?php checked( 1, (int) get_option( 'scv_powered_by', 1 ) ); ?>>
+                                <?php esc_html_e( 'Toon "Powered by Sportlink Club Viewer" onder de weergaven', 'sportlink-club-viewer' ); ?>
+                            </label>
+                            <p class="description"><?php esc_html_e( 'Een kleine regel met een link naar het project. Fijn als je hem laat staan!', 'sportlink-club-viewer' ); ?></p>
+                        </td>
+                    </tr>
+                </table>
+
+                <div class="scv-theme-preview-wrap">
+                    <div class="scv-theme-preview-toolbar">
+                        <strong><?php esc_html_e( 'Live voorbeeld', 'sportlink-club-viewer' ); ?></strong>
+                        <label>
+                            <span class="screen-reader-text"><?php esc_html_e( 'Scherm in het voorbeeld', 'sportlink-club-viewer' ); ?></span>
+                            <select id="scv-preview-screen">
+                                <option value="program"><?php esc_html_e( 'Programma', 'sportlink-club-viewer' ); ?></option>
+                                <option value="results"><?php esc_html_e( 'Uitslagen', 'sportlink-club-viewer' ); ?></option>
+                                <option value="prematch"><?php esc_html_e( 'Voorwedstrijd', 'sportlink-club-viewer' ); ?></option>
+                                <option value="next"><?php esc_html_e( 'Volgende wedstrijd', 'sportlink-club-viewer' ); ?></option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="scv-theme-preview" style="background: <?php echo esc_attr( $preview_bg ); ?>;" data-classic-bg="<?php echo esc_attr( $preview_bg ); ?>">
+                        <?php if ( file_exists( SCV_PLUGIN_DIR . 'assets/dist/sportlink-viewer.js' ) ) : ?>
+                            <script type="application/json" id="scv-config-preview"><?php echo wp_json_encode( $preview_config, JSON_HEX_TAG | JSON_HEX_AMP ); ?></script>
+                            <div id="scv-preview" class="scv-display-wrapper scv-app scv-app--fluid" data-scv-app="match-display" data-scv-config="scv-config-preview"></div>
+                        <?php else : ?>
+                            <p class="scv-theme-preview-missing"><?php esc_html_e( 'Het voorbeeld is beschikbaar zodra de Vue-app is gebouwd (npm run build).', 'sportlink-club-viewer' ); ?></p>
+                        <?php endif; ?>
+                    </div>
+                    <p class="description"><?php esc_html_e( 'Voorbeeldgegevens; je echte wedstrijden verschijnen op de site.', 'sportlink-club-viewer' ); ?></p>
+                </div>
+            </div>
+        </div>
         <?php
     }
 
@@ -1021,6 +1230,8 @@ class SCV_Admin {
         ];
         $sc = array_merge( $sc_defaults, (array) get_option( 'scv_standing_columns', [] ) );
 
+        $theme = self::get_theme();
+
         $config = [
             'appType'            => $app_type,
             'gameTypeLabel'      => get_option( 'scv_game_type_label', '' ),
@@ -1079,6 +1290,24 @@ class SCV_Admin {
                 'right'    => (bool) $l['rightVisible'],
             ],
             'showLogos'     => (bool) $l['showLogos'],
+            // Theme
+            'theme'        => $theme['preset'],
+            'themeMode'    => $theme['mode'],
+            'primaryColor' => $theme['primary'],
+            'accentColor'  => $theme['accent'],
+            'fontFamily'   => $theme['font'],
+            'borderRadius' => $theme['radius'],
+            'layout'       => $theme['layout'],
+            'poweredBy'    => (bool) get_option( 'scv_powered_by', 1 ),
+            'preview'      => false,
+            // Widget options, set per shortcode
+            'title'         => '',
+            'teamName'      => '',
+            'teamId'        => '',
+            'teamPoolId'    => '',
+            'freeText'      => '',
+            'maxItems'      => 0,
+            'resultsPeriod' => '30',
             // Colors
             'leftBoxColor'       => $c['leftBoxColor'],
             'leftBoxText'        => $c['leftBoxText'],
@@ -1104,6 +1333,7 @@ class SCV_Admin {
          *
          * @param array  $config
          * @param string $app_type match-display | prematch-display | standing-display | standings-overview
+         *                         | next-match | results-page | team-page
          */
         return apply_filters( 'scv_vue_config', $config, $app_type );
     }
